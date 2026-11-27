@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BitBadger report: acme-corp</title>
+
+  <style>
+    :root {
+      --bg: #0e100f;
+      --fg: #f1f0ea;
+      --muted: #9a9d9b;
+      --card-bg: #17191a;
+      --card-bg-alt: #1d2021;
+      --border: #2a2d2e;
+      --accent: #a8ed4d;
+      --tok-com: #6a9955;
+      --tok-str: #ce9178;
+      --tok-kw: #569cd6;
+      --tok-num: #b5cea8;
+      --tok-key: #9cdcfe;
+      --tok-var: #4fc1ff;
+      --sev-critical: rgb(103, 58, 183);
+      --sev-high: rgb(229, 57, 53);
+      --sev-medium: rgb(255, 152, 0);
+      --sev-low: rgb(251, 192, 45);
+      --sev-info: rgb(158, 158, 158);
+      --sev-manual: rgb(33, 150, 243);
+      --sev-out-of-scope: rgb(97, 97, 97);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f0ea;
+      --fg: #0e100f;
+      --muted: #5c5f5c;
+      --card-bg: #ffffff;
+      --card-bg-alt: #f8f7f2;
+      --border: #d8d6cd;
+      --accent: #408500;
+      --tok-com: #6a8759;
+      --tok-str: #a31515;
+      --tok-kw: #0000ff;
+      --tok-num: #098658;
+      --tok-key: #001080;
+      --tok-var: #0070c1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+
+    code, .mono, .resource-list a, .badge, .field .value {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    a { color: var(--accent); }
+
+    .layout {
+      display: flex;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      padding: 24px 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar .wordmark {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .sidebar .wordmark .bit { color: var(--accent); }
+
+    .sidebar .meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
+
+    .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 20px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      align-self: flex-start;
+    }
+
+    .banner-interrupted {
+      margin: 0 0 4px 0;
+      padding: 10px 12px;
+      border: 1px solid var(--sev-high);
+      border-radius: 6px;
+      color: var(--sev-high);
+      font-size: 0.82rem;
+    }
+
+    .sidebar h4 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 10px 0;
+      font-weight: 600;
+    }
+
+    .sidebar input[type=text] {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .sev-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .sev-filter-row input[type=checkbox] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sev-filter-row .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .sev-filter-row .count {
+      margin-left: auto;
+      color: var(--muted);
+    }
+
+    .btn-plain {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .sidebar .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sidebar .btn-row .btn-plain { flex: 1; }
+
+    main {
+      flex: 1;
+      min-width: 0;
+      padding: 24px 32px 48px 32px;
+    }
+
+    @media (max-width: 820px) {
+      .layout { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    section.sev-section { margin-bottom: 28px; }
+
+    section.sev-section.hidden-sev { display: none; }
+
+    .sev-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .sev-heading .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .sev-heading .count { color: var(--muted); font-weight: 400; }
+
+    details.card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--card-accent, var(--border));
+      border-radius: 6px;
+      margin-bottom: 10px;
+      padding: 0;
+    }
+
+    details.card.card-filtered { display: none; }
+
+    details.card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    details.card summary::-webkit-details-marker { display: none; }
+
+    details.card summary .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    details.card summary .card-title { font-weight: 600; flex: 1; }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: #0e100f;
+    }
+
+    .card-body {
+      padding: 0 18px 18px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .field { margin-top: 12px; }
+
+    .field .label {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .resource-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .resource-list li a {
+      display: inline-block;
+      background: var(--card-bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 0.8rem;
+      text-decoration: none;
+    }
+
+    .resource-list li a:hover { text-decoration: underline; }
+
+    .resource-list li.extra-resource.hidden { display: none; }
+
+    .csv-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .git-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .matched-secret {
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+
+    .matched-secret .label {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 8px;
+    }
+
+    .matched-secret code {
+      color: var(--sev-critical);
+      word-break: break-all;
+    }
+
+    .screenshot-block {
+      margin-top: 10px;
+    }
+
+    .screenshot-block img {
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: block;
+    }
+
+    .git-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      color: var(--muted);
+    }
+
+    .git-meta-item[href]:hover { color: var(--accent); }
+
+    .code-block {
+      margin-top: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+    }
+
+    .code-line, .code-line-hit {
+      display: flex;
+      padding: 2px 10px;
+      white-space: pre;
+    }
+
+    .code-line-hit {
+      background: color-mix(in srgb, var(--sev-critical) 18%, transparent);
+      font-weight: 600;
+    }
+
+    .code-line-no {
+      color: var(--muted);
+      width: 3.5em;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .tok-com { color: var(--tok-com); font-style: italic; }
+    .tok-str { color: var(--tok-str); }
+    .tok-kw { color: var(--tok-kw); }
+    .tok-num { color: var(--tok-num); }
+    .tok-key { color: var(--tok-key); }
+    .tok-var { color: var(--tok-var); }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo-dark"><svg viewBox="0 0 64 64" width="32" height="32" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="10" r="6" fill="#0e100f" stroke="#f1f0ea" stroke-width="2"/><circle cx="52" cy="10" r="6" fill="#0e100f" stroke="#f1f0ea" stroke-width="2"/><polygon points="32,60 7,30 10,10 32,13 54,10 57,30" fill="#f1f0ea" stroke="#0e100f" stroke-width="3" stroke-linejoin="round"/><polygon points="9,18 19,10 30,46 28,52" fill="#0e100f"/><polygon points="55,18 45,10 34,46 36,52" fill="#0e100f"/><circle cx="18.5" cy="27" r="2.8" fill="#a8ed4d"/><circle cx="45.5" cy="27" r="2.8" fill="#a8ed4d"/><circle cx="32" cy="54" r="4.5" fill="#0e100f"/></svg></span>
+      <span class="wordmark"><span class="bit">Bit</span>Badger</span>
+    </div>
+    <div class="meta">
+      acme-corp (admin)<br>
+      Generated 15-01-2026 09:30 &middot; v0.2.0
+    </div>
+    
+    <button class="theme-toggle" onclick="toggleTheme()">Toggle theme</button>
+    <div>
+      <h4>Search</h4>
+      <input type="text" placeholder="Search findings..." oninput="filterCards(this.value)">
+    </div>
+    <div>
+      <h4>Severity</h4>
+      <label class="sev-filter-row"><input type="checkbox" checked onchange="toggleSeverity('critical', this)"><span class="dot" style="background: var(--sev-critical);"></span>CRITICAL<span class="count">3</span></label><label class="sev-filter-row"><input type="checkbox" checked onchange="toggleSeverity('high', this)"><span class="dot" style="background: var(--sev-high);"></span>HIGH<span class="count">9</span></label><label class="sev-filter-row"><input type="checkbox" checked onchange="toggleSeverity('medium', this)"><span class="dot" style="background: var(--sev-medium);"></span>MEDIUM<span class="count">6</span></label><label class="sev-filter-row"><input type="checkbox" checked onchange="toggleSeverity('low', this)"><span class="dot" style="background: var(--sev-low);"></span>LOW<span class="count">3</span></label><label class="sev-filter-row"><input type="checkbox" checked onchange="toggleSeverity('info', this)"><span class="dot" style="background: var(--sev-info);"></span>INFO<span class="count">10</span></label><label class="sev-filter-row"><input type="checkbox" checked onchange="toggleSeverity('manual', this)"><span class="dot" style="background: var(--sev-manual);"></span>MANUAL<span class="count">15</span></label><label class="sev-filter-row"><input type="checkbox" checked onchange="toggleSeverity('out-of-scope', this)"><span class="dot" style="background: var(--sev-out-of-scope);"></span>OUT OF SCOPE<span class="count">2</span></label>
+    </div>
+    <div class="btn-row">
+      <button class="btn-plain" onclick="expandAll(true)">Expand all</button>
+      <button class="btn-plain" onclick="expandAll(false)">Collapse all</button>
+    </div>
+  </aside>
+  <main>
+    
+  <section class="sev-section" data-sev="critical">
+    <div class="sev-heading">
+      <span class="dot" style="background: var(--sev-critical);"></span>
+      CRITICAL <span class="count">(3 findings)</span>
+    </div>
+    
+    <details class="card" data-search="aws access key and secret pair aws access key found in config/legacy_settings.py:42 (commit a1b2c3d4e5f6). repo:payment-api" style="--card-accent: var(--sev-critical);">
+      <summary>
+        <span class="dot" style="background: var(--sev-critical);"></span>
+        <span class="card-title">AWS access key and secret pair</span>
+        <span class="badge" style="background: var(--sev-critical);">CRITICAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">AWS access key found in config/legacy_settings.py:42 (commit a1b2c3d4e5f6).</div>
+        <div class="matched-secret"><span class="label">Matched</span><code>AKIAFAKEEXAMPLE00000</code></div><div class="git-meta"><span class="git-meta-item">&#128100; Alex Example &lt;alex@example-corp.test&gt;</span> &middot; <span class="git-meta-item">&#35; a1b2c3d4e5f6</span> &middot; <span class="git-meta-item">&#128197; 2024-03-11</span> &middot; <span class="git-meta-item">&#10003; Active Credential</span> &middot; <a class="git-meta-item" href="https://bitbucket.org/acme-corp/payment-api/commits/a1b2c3d4e5f6#Lconfig/legacy_settings.pyF42" target="_blank">&#128279; View commit</a></div><div class="code-block"><div class="code-line"><span class="code-line-no">41</span><span class="code-line-text"><span class="tok-com"># legacy settings, do not use in new code</span></span></div><div class="code-line-hit"><span class="code-line-no">42</span><span class="code-line-text">AWS_SECRET_ACCESS_KEY = <span class="tok-str">&#x27;FAKEsecretFAKEsecretFAKEsecretFAKEsecret&#x27;</span></span></div><div class="code-line"><span class="code-line-no">43</span><span class="code-line-text">AWS_ACCESS_KEY_ID = <span class="tok-str">&#x27;AKIAFAKEEXAMPLE00000&#x27;</span></span></div></div>
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/payment-api">payment-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Rotate or revoke the key immediately in IAM, then remove it from git history.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" target="_blank">OWASP Secrets Management Cheat Sheet</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="google (gcp) service-account google (gcp) service-account found in creds/service-account.json:1 (commit b2c3d4e5f6a7). repo:data-pipeline" style="--card-accent: var(--sev-critical);">
+      <summary>
+        <span class="dot" style="background: var(--sev-critical);"></span>
+        <span class="card-title">Google (GCP) Service-account</span>
+        <span class="badge" style="background: var(--sev-critical);">CRITICAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Google (GCP) Service-account found in creds/service-account.json:1 (commit b2c3d4e5f6a7).</div>
+        <div class="matched-secret"><span class="label">Matched</span><code>service_account</code></div><div class="git-meta"><span class="git-meta-item">&#128100; Jordan Example &lt;jordan@example-corp.test&gt;</span> &middot; <span class="git-meta-item">&#35; b2c3d4e5f6a7</span> &middot; <span class="git-meta-item">&#128197; 2023-09-02</span> &middot; <span class="git-meta-item">&#10003; Active Credential</span> &middot; <a class="git-meta-item" href="https://bitbucket.org/acme-corp/data-pipeline/commits/b2c3d4e5f6a7#Lcreds/service-account.jsonF1" target="_blank">&#128279; View commit</a></div><div class="code-block"><div class="code-line-hit"><span class="code-line-no">1</span><span class="code-line-text">{</span></div><div class="code-line"><span class="code-line-no">2</span><span class="code-line-text">  <span class="tok-key">&quot;type&quot;</span>: <span class="tok-str">&quot;service_account&quot;</span>,</span></div><div class="code-line"><span class="code-line-no">3</span><span class="code-line-text">  <span class="tok-key">&quot;project_id&quot;</span>: <span class="tok-str">&quot;acme-demo-project&quot;</span>,</span></div><div class="code-line"><span class="code-line-no">4</span><span class="code-line-text">  <span class="tok-key">&quot;private_key_id&quot;</span>: <span class="tok-str">&quot;0000000000000000000000000000000000fake&quot;</span>,</span></div><div class="code-line"><span class="code-line-no">5</span><span class="code-line-text">  <span class="tok-key">&quot;private_key&quot;</span>: <span class="tok-str">&quot;-----BEGIN PRIVATE KEY-----\nFAKEKEYDATA\n-----END PRIVATE KEY-----\n&quot;</span>,</span></div><div class="code-line"><span class="code-line-no">6</span><span class="code-line-text">  <span class="tok-key">&quot;client_email&quot;</span>: <span class="tok-str">&quot;demo@acme-demo-project.iam.gserviceaccount.com&quot;</span></span></div><div class="code-line"><span class="code-line-no">7</span><span class="code-line-text">}</span></div></div>
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/data-pipeline">data-pipeline</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Treat as compromised. Revoke the key in GCP IAM, then remove it from git history.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" target="_blank">OWASP Secrets Management Cheat Sheet</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="webhook targets the cloud metadata address webhook targets the cloud metadata address. repo:internal-tools" style="--card-accent: var(--sev-critical);">
+      <summary>
+        <span class="dot" style="background: var(--sev-critical);"></span>
+        <span class="card-title">Webhook targets the cloud metadata address</span>
+        <span class="badge" style="background: var(--sev-critical);">CRITICAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Webhook targets the cloud metadata address.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/internal-tools">internal-tools</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Remove this webhook destination immediately and treat any credentials reachable via that cloud instance&#x27;s metadata service as potentially compromised. If a legitimate automation relies on this, re-route it so Bitbucket never has a reason to call that address.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" target="_blank">OWASP Server-Side Request Forgery Prevention Cheat Sheet</a>; <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-options.html" target="_blank">AWS: Configure the Instance Metadata Service options</a></div>
+      </div>
+    </details>
+  </section>
+  <section class="sev-section" data-sev="high">
+    <div class="sev-heading">
+      <span class="dot" style="background: var(--sev-high);"></span>
+      HIGH <span class="count">(9 findings)</span>
+    </div>
+    
+    <details class="card" data-search="password embedded in a connection uri password embedded in a connection uri found in config/database.php:5 (commit c3d4e5f6a7b8). repo:legacy-api" style="--card-accent: var(--sev-high);">
+      <summary>
+        <span class="dot" style="background: var(--sev-high);"></span>
+        <span class="card-title">Password embedded in a connection URI</span>
+        <span class="badge" style="background: var(--sev-high);">HIGH</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Password embedded in a connection URI found in config/database.php:5 (commit c3d4e5f6a7b8).</div>
+        <div class="matched-secret"><span class="label">Matched</span><code>Fake-Passw0rd-123!</code></div><div class="git-meta"><span class="git-meta-item">&#128100; Sam Example &lt;sam@example-corp.test&gt;</span> &middot; <span class="git-meta-item">&#35; c3d4e5f6a7b8</span> &middot; <span class="git-meta-item">&#128197; 2022-11-20</span> &middot; <span class="git-meta-item">&#10003; Assumed Valid (Not Live-Validated)</span> &middot; <a class="git-meta-item" href="https://bitbucket.org/acme-corp/legacy-api/commits/c3d4e5f6a7b8#Lconfig/database.phpF5" target="_blank">&#128279; View commit</a></div><div class="code-block"><div class="code-line"><span class="code-line-no">1</span><span class="code-line-text">&lt;?php</span></div><div class="code-line"><span class="code-line-no">2</span><span class="code-line-text"><span class="tok-com">// database credentials</span></span></div><div class="code-line"><span class="code-line-no">3</span><span class="code-line-text"><span class="tok-var">$db_host</span> = <span class="tok-str">&#x27;db.internal.example-corp.test&#x27;</span>;</span></div><div class="code-line"><span class="code-line-no">4</span><span class="code-line-text"><span class="tok-var">$db_user</span> = <span class="tok-str">&#x27;app_user&#x27;</span>;</span></div><div class="code-line-hit"><span class="code-line-no">5</span><span class="code-line-text"><span class="tok-var">$db_pass</span> = <span class="tok-str">&#x27;Fake-Passw0rd-123!&#x27;</span>;</span></div><div class="code-line"><span class="code-line-no">6</span><span class="code-line-text"><span class="tok-var">$conn</span> = <span class="tok-kw">new</span> mysqli(<span class="tok-var">$db_host</span>, <span class="tok-var">$db_user</span>, <span class="tok-var">$db_pass</span>);</span></div></div>
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/legacy-api">legacy-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Move the credential to a secrets manager or environment variable, rotate it.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" target="_blank">OWASP Secrets Management Cheat Sheet</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="identified a private key identified a private key in deploy/secrets.yaml:4 (commit d4e5f6a7b8c9). repo:infra-configs" style="--card-accent: var(--sev-high);">
+      <summary>
+        <span class="dot" style="background: var(--sev-high);"></span>
+        <span class="card-title">Identified a Private Key</span>
+        <span class="badge" style="background: var(--sev-high);">HIGH</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Identified a Private Key in deploy/secrets.yaml:4 (commit d4e5f6a7b8c9).</div>
+        <div class="matched-secret"><span class="label">Matched</span><code>BEGIN OPENSSH PRIVATE KEY</code></div><div class="git-meta"><span class="git-meta-item">&#128100; Priya Example &lt;priya@example-corp.test&gt;</span> &middot; <span class="git-meta-item">&#35; d4e5f6a7b8c9</span> &middot; <span class="git-meta-item">&#128197; 2021-06-14</span> &middot; <span class="git-meta-item">&#10003; Assumed Valid (Not Live-Validated)</span> &middot; <a class="git-meta-item" href="https://bitbucket.org/acme-corp/infra-configs/commits/d4e5f6a7b8c9#Ldeploy/secrets.yamlF4" target="_blank">&#128279; View commit</a></div><div class="code-block"><div class="code-line"><span class="code-line-no">1</span><span class="code-line-text"><span class="tok-key">apiVersion</span>: v1</span></div><div class="code-line"><span class="code-line-no">2</span><span class="code-line-text"><span class="tok-key">kind</span>: Secret</span></div><div class="code-line"><span class="code-line-no">3</span><span class="code-line-text"><span class="tok-key">metadata</span>:</span></div><div class="code-line-hit"><span class="code-line-no">4</span><span class="code-line-text"><span class="tok-key">  name</span>: deploy-key</span></div><div class="code-line"><span class="code-line-no">5</span><span class="code-line-text"><span class="tok-key">data</span>:</span></div><div class="code-line"><span class="code-line-no">6</span><span class="code-line-text"><span class="tok-key">  id_rsa</span>: |</span></div><div class="code-line"><span class="code-line-no">7</span><span class="code-line-text">    -----BEGIN OPENSSH PRIVATE KEY-----</span></div><div class="code-line"><span class="code-line-no">8</span><span class="code-line-text">    FAKEKEYDATAFAKEKEYDATAFAKEKEYDATA</span></div><div class="code-line"><span class="code-line-no">9</span><span class="code-line-text">    -----END OPENSSH PRIVATE KEY-----</span></div></div>
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/infra-configs">infra-configs</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Treat as compromised. Rotate the key and remove it from git history.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" target="_blank">OWASP Secrets Management Cheat Sheet</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="identified a vault service token identified a vault service token in src/config.js:8 (commit e5f6a7b8c9d0). repo:internal-tools" style="--card-accent: var(--sev-high);">
+      <summary>
+        <span class="dot" style="background: var(--sev-high);"></span>
+        <span class="card-title">Identified a Vault Service Token</span>
+        <span class="badge" style="background: var(--sev-high);">HIGH</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Identified a Vault Service Token in src/config.js:8 (commit e5f6a7b8c9d0).</div>
+        <div class="matched-secret"><span class="label">Matched</span><code>hvs.FAKEexampleFAKEexampleFAKE</code></div><div class="git-meta"><span class="git-meta-item">&#128100; Morgan Example &lt;morgan@example-corp.test&gt;</span> &middot; <span class="git-meta-item">&#35; e5f6a7b8c9d0</span> &middot; <span class="git-meta-item">&#128197; 2024-07-30</span> &middot; <span class="git-meta-item">&#10003; Assumed Valid (Not Live-Validated)</span> &middot; <a class="git-meta-item" href="https://bitbucket.org/acme-corp/internal-tools/commits/e5f6a7b8c9d0#Lsrc/config.jsF8" target="_blank">&#128279; View commit</a></div><div class="code-block"><div class="code-line"><span class="code-line-no">7</span><span class="code-line-text"><span class="tok-com">// Vault access for the build pipeline</span></span></div><div class="code-line-hit"><span class="code-line-no">8</span><span class="code-line-text"><span class="tok-kw">const</span> VAULT_TOKEN = <span class="tok-str">&#x27;hvs.FAKEexampleFAKEexampleFAKE&#x27;</span>;</span></div><div class="code-line"><span class="code-line-no">9</span><span class="code-line-text">module.exports = { VAULT_TOKEN };</span></div></div>
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/internal-tools">internal-tools</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Revoke the token in Vault, then remove it from git history.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" target="_blank">OWASP Secrets Management Cheat Sheet</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="workspace is not private workspace is not marked private. workspace" style="--card-accent: var(--sev-high);">
+      <summary>
+        <span class="dot" style="background: var(--sev-high);"></span>
+        <span class="card-title">Workspace is not private</span>
+        <span class="badge" style="background: var(--sev-high);">HIGH</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Workspace is not marked private.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/">workspace</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Set the workspace to private under Workspace settings &gt; General, then audit every project/repository inside it for any that were relying on that public default.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/create-your-workspace/" target="_blank">Bitbucket Cloud: Create your workspace</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="project is not private project is not marked private. project:demo" style="--card-accent: var(--sev-high);">
+      <summary>
+        <span class="dot" style="background: var(--sev-high);"></span>
+        <span class="card-title">Project is not private</span>
+        <span class="badge" style="background: var(--sev-high);">HIGH</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Project is not marked private.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/workspace/projects/DEMO">DEMO</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Set the project to private under Project settings &gt; Details, and audit any repository-level visibility overrides inside it.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/create-a-project/" target="_blank">Bitbucket Cloud: Create a project</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="repository is not private repository is not marked private. repo:customer-portal" style="--card-accent: var(--sev-high);">
+      <summary>
+        <span class="dot" style="background: var(--sev-high);"></span>
+        <span class="card-title">Repository is not private</span>
+        <span class="badge" style="background: var(--sev-high);">HIGH</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Repository is not marked private.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/customer-portal">customer-portal</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Set the repository to private under Repository settings &gt; Repository details. Treat anything already pushed while it was public as potentially exposed and rotate any secrets that may have been committed.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/set-repository-privacy-and-forking-options/" target="_blank">Bitbucket Cloud: Set repository privacy and forking options</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="webhook targets an internal/private address webhook targets what looks like an internal/private address. possible ssrf pivot if this url is ever user-influenced. repo:internal-tools" style="--card-accent: var(--sev-high);">
+      <summary>
+        <span class="dot" style="background: var(--sev-high);"></span>
+        <span class="card-title">Webhook targets an internal/private address</span>
+        <span class="badge" style="background: var(--sev-high);">HIGH</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Webhook targets what looks like an internal/private address. Possible SSRF pivot if this URL is ever user-influenced.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/internal-tools">internal-tools</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Confirm the destination is intentional. Remove it if it isn&#x27;t meant to be reachable from Bitbucket&#x27;s infrastructure; if it must point internally, restrict what that internal endpoint accepts and from where.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" target="_blank">OWASP Server-Side Request Forgery Prevention Cheat Sheet</a>; <a href="https://owasp.org/Top10/2021/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/" target="_blank">OWASP Top 10:2021 A10 - Server-Side Request Forgery</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="unsecured sensitive pipeline variable pipeline variable &#x27;deploy_token&#x27; looks sensitive but is not marked &#x27;secured&#x27;, so its value prints in plaintext in build logs. this is a name-pattern match only, confirm manually that it actually holds a secret. repo:customer-portal" style="--card-accent: var(--sev-high);">
+      <summary>
+        <span class="dot" style="background: var(--sev-high);"></span>
+        <span class="card-title">Unsecured sensitive pipeline variable</span>
+        <span class="badge" style="background: var(--sev-high);">HIGH</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Pipeline variable &#x27;DEPLOY_TOKEN&#x27; looks sensitive but is not marked &#x27;secured&#x27;, so its value prints in plaintext in build logs. This is a name-pattern match only, confirm manually that it actually holds a secret.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/customer-portal">customer-portal</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Edit the variable under Repository settings &gt; Repository variables and enable &#x27;Secured&#x27;. Also check whether it&#x27;s scoped at workspace level when it&#x27;s only used by one repository, and narrow it if so.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/kb/recommended-practices-for-managing-secret-data-in-bitbucket-pipelines/" target="_blank">Atlassian: Recommended practices for managing secret data in Bitbucket Pipelines</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="admin-only page did not show a clear access-denied signal repo-access-tokens-legacy-api: did not show a clear access-denied signal, review needed. repo:legacy-api" style="--card-accent: var(--sev-high);">
+      <summary>
+        <span class="dot" style="background: var(--sev-high);"></span>
+        <span class="card-title">Admin-only page did not show a clear access-denied signal</span>
+        <span class="badge" style="background: var(--sev-high);">HIGH</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">repo-access-tokens-legacy-api: did not show a clear access-denied signal, review needed.</div>
+        
+        <div class="screenshot-block"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADc9wqxAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAHUlEQVR4nO3BAQ0AAADCoPdPbQ43oAAAAAAAAIC3AQnEAAHOTfqRAAAAAElFTkSuQmCC" alt="Screenshot of demo-screenshot" loading="lazy"></div>
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/legacy-api">legacy-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>If the account genuinely has access to this page, correct its permission level; if the screenshot shows a denial that this check simply didn&#x27;t recognise, no action is needed.</div>
+        
+      </div>
+    </details>
+  </section>
+  <section class="sev-section" data-sev="medium">
+    <div class="sev-heading">
+      <span class="dot" style="background: var(--sev-medium);"></span>
+      MEDIUM <span class="count">(6 findings)</span>
+    </div>
+    
+    <details class="card" data-search="generic api key found in a shell script generic api key found in scripts/deploy.sh:3 (commit f6a7b8c9d0e1). repo:docs-site" style="--card-accent: var(--sev-medium);">
+      <summary>
+        <span class="dot" style="background: var(--sev-medium);"></span>
+        <span class="card-title">Generic API key found in a shell script</span>
+        <span class="badge" style="background: var(--sev-medium);">MEDIUM</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Generic API key found in scripts/deploy.sh:3 (commit f6a7b8c9d0e1).</div>
+        <div class="matched-secret"><span class="label">Matched</span><code>fake_1234567890abcdefFAKE</code></div><div class="git-meta"><span class="git-meta-item">&#128100; Taylor Example &lt;taylor@example-corp.test&gt;</span> &middot; <span class="git-meta-item">&#35; f6a7b8c9d0e1</span> &middot; <span class="git-meta-item">&#128197; 2025-02-18</span> &middot; <span class="git-meta-item">&#10003; Assumed Valid (Not Live-Validated)</span> &middot; <a class="git-meta-item" href="https://bitbucket.org/acme-corp/docs-site/commits/f6a7b8c9d0e1#Lscripts/deploy.shF3" target="_blank">&#128279; View commit</a></div><div class="code-block"><div class="code-line"><span class="code-line-no">1</span><span class="code-line-text"><span class="tok-com">#!/bin/bash</span></span></div><div class="code-line"><span class="code-line-no">2</span><span class="code-line-text">set -euo pipefail</span></div><div class="code-line-hit"><span class="code-line-no">3</span><span class="code-line-text"><span class="tok-kw">export</span> DEPLOY_API_KEY=<span class="tok-str">&quot;fake_1234567890abcdefFAKE&quot;</span></span></div><div class="code-line"><span class="code-line-no">4</span><span class="code-line-text">curl -H <span class="tok-str">&quot;Authorization: Bearer $DEPLOY_API_KEY&quot;</span> https://deploy.example-corp.test/trigger</span></div></div>
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/docs-site">docs-site</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Move to a secrets manager or CI/CD variable store, rotate the key.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" target="_blank">OWASP Secrets Management Cheat Sheet</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="public snippet exposed snippet &#x27;db-migration-notes&#x27; is public, readable by anyone on the internet, including anonymous users, and (if workspace-owned) editable by any workspace member. snippet:a1b2c3" style="--card-accent: var(--sev-medium);">
+      <summary>
+        <span class="dot" style="background: var(--sev-medium);"></span>
+        <span class="card-title">Public snippet exposed</span>
+        <span class="badge" style="background: var(--sev-medium);">MEDIUM</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Snippet &#x27;db-migration-notes&#x27; is public, readable by anyone on the internet, including anonymous users, and (if workspace-owned) editable by any workspace member.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/snippets/a1b2c3">a1b2c3</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Set the snippet&#x27;s visibility to private, and rotate any credential or secret that was ever pasted into it while it was public.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/snippets-overview/" target="_blank">Bitbucket Cloud: Snippets overview</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="no push restriction on the default branch no push restriction on the default branch. anyone with write access can push directly, bypassing code review entirely. repo:customer-portal repo:docs-site repo:internal-tools repo:marketing-site repo:payment-api" style="--card-accent: var(--sev-medium);">
+      <summary>
+        <span class="dot" style="background: var(--sev-medium);"></span>
+        <span class="card-title">No push restriction on the default branch</span>
+        <span class="badge" style="background: var(--sev-medium);">MEDIUM</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">No push restriction on the default branch. Anyone with write access can push directly, bypassing code review entirely.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          5 resources <button class="btn-plain" onclick="copyText('customer-portal, docs-site, internal-tools, marketing-site, payment-api', this)">Copy list</button>
+          <ul class="resource-list" id="card-branch-push-unrestricted-70111"><li><a href="https://bitbucket.org/acme-corp/customer-portal">customer-portal</a></li><li><a href="https://bitbucket.org/acme-corp/docs-site">docs-site</a></li><li><a href="https://bitbucket.org/acme-corp/internal-tools">internal-tools</a></li><li><a href="https://bitbucket.org/acme-corp/marketing-site">marketing-site</a></li><li><a href="https://bitbucket.org/acme-corp/payment-api">payment-api</a></li></ul>
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Add a branch restriction on the default branch (and any release branches) limiting push access to a designated maintainers group, under Repository settings &gt; Branch restrictions.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/configure-a-projects-branch-restrictions/" target="_blank">Bitbucket Cloud: Configure a project&#x27;s branch restrictions</a>; <a href="https://best.openssf.org/SCM-BestPractices/github/repository/missing_default_branch_protection.html" target="_blank">OpenSSF SCM Best Practices: Default branch should be protected</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="force-push allowed on the default branch force-push is not restricted on the default branch. history on this branch, including the audit trail of past commits, can be rewritten. repo:customer-portal repo:docs-site repo:internal-tools repo:marketing-site repo:payment-api" style="--card-accent: var(--sev-medium);">
+      <summary>
+        <span class="dot" style="background: var(--sev-medium);"></span>
+        <span class="card-title">Force-push allowed on the default branch</span>
+        <span class="badge" style="background: var(--sev-medium);">MEDIUM</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Force-push is not restricted on the default branch. History on this branch, including the audit trail of past commits, can be rewritten.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          5 resources <button class="btn-plain" onclick="copyText('customer-portal, docs-site, internal-tools, marketing-site, payment-api', this)">Copy list</button>
+          <ul class="resource-list" id="card-branch-force-push-allowed-82293"><li><a href="https://bitbucket.org/acme-corp/customer-portal">customer-portal</a></li><li><a href="https://bitbucket.org/acme-corp/docs-site">docs-site</a></li><li><a href="https://bitbucket.org/acme-corp/internal-tools">internal-tools</a></li><li><a href="https://bitbucket.org/acme-corp/marketing-site">marketing-site</a></li><li><a href="https://bitbucket.org/acme-corp/payment-api">payment-api</a></li></ul>
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Add a branch restriction blocking force-push on the default branch, limited to a small break-glass group if an exception is ever genuinely needed.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/configure-a-projects-branch-restrictions/" target="_blank">Bitbucket Cloud: Configure a project&#x27;s branch restrictions</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="no required pull request approvals no required-approvals merge check on the default branch. a pull request can merge with zero independent review. repo:customer-portal repo:docs-site repo:internal-tools repo:marketing-site repo:payment-api" style="--card-accent: var(--sev-medium);">
+      <summary>
+        <span class="dot" style="background: var(--sev-medium);"></span>
+        <span class="card-title">No required pull request approvals</span>
+        <span class="badge" style="background: var(--sev-medium);">MEDIUM</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">No required-approvals merge check on the default branch. A pull request can merge with zero independent review.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          5 resources <button class="btn-plain" onclick="copyText('customer-portal, docs-site, internal-tools, marketing-site, payment-api', this)">Copy list</button>
+          <ul class="resource-list" id="card-branch-no-required-approvals-99516"><li><a href="https://bitbucket.org/acme-corp/customer-portal">customer-portal</a></li><li><a href="https://bitbucket.org/acme-corp/docs-site">docs-site</a></li><li><a href="https://bitbucket.org/acme-corp/internal-tools">internal-tools</a></li><li><a href="https://bitbucket.org/acme-corp/marketing-site">marketing-site</a></li><li><a href="https://bitbucket.org/acme-corp/payment-api">payment-api</a></li></ul>
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Set a minimum number of required approvals (at least 1, more for sensitive repositories) under Repository settings &gt; Branch restrictions &gt; Merge checks.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/suggest-or-require-checks-before-a-merge/" target="_blank">Bitbucket Cloud: Suggest or require checks before a merge</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="webhook uses plain http webhook target uses plain http, not https. repo:marketing-site" style="--card-accent: var(--sev-medium);">
+      <summary>
+        <span class="dot" style="background: var(--sev-medium);"></span>
+        <span class="card-title">Webhook uses plain HTTP</span>
+        <span class="badge" style="background: var(--sev-medium);">MEDIUM</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Webhook target uses plain HTTP, not HTTPS.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/marketing-site">marketing-site</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Update the webhook URL to use HTTPS, and confirm the receiving endpoint actually enforces TLS rather than merely accepting it.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/" target="_blank">Bitbucket Cloud: Manage webhooks</a></div>
+      </div>
+    </details>
+  </section>
+  <section class="sev-section" data-sev="low">
+    <div class="sev-heading">
+      <span class="dot" style="background: var(--sev-low);"></span>
+      LOW <span class="count">(3 findings)</span>
+    </div>
+    
+    <details class="card" data-search="default branch deletion allowed branch deletion is not restricted on the default branch. repo:payment-api" style="--card-accent: var(--sev-low);">
+      <summary>
+        <span class="dot" style="background: var(--sev-low);"></span>
+        <span class="card-title">Default branch deletion allowed</span>
+        <span class="badge" style="background: var(--sev-low);">LOW</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Branch deletion is not restricted on the default branch.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/payment-api">payment-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Add a branch restriction blocking deletion of the default branch.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/configure-a-projects-branch-restrictions/" target="_blank">Bitbucket Cloud: Configure a project&#x27;s branch restrictions</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="no default reviewers configured no default reviewers configured. repo:customer-portal repo:docs-site repo:internal-tools repo:marketing-site repo:mobile-app repo:payment-api" style="--card-accent: var(--sev-low);">
+      <summary>
+        <span class="dot" style="background: var(--sev-low);"></span>
+        <span class="card-title">No default reviewers configured</span>
+        <span class="badge" style="background: var(--sev-low);">LOW</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">No default reviewers configured.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          6 resources <button class="btn-plain" onclick="copyText('customer-portal, docs-site, internal-tools, marketing-site, mobile-app, payment-api', this)">Copy list</button>
+          <ul class="resource-list" id="card-no-default-reviewers-28609"><li><a href="https://bitbucket.org/acme-corp/customer-portal">customer-portal</a></li><li><a href="https://bitbucket.org/acme-corp/docs-site">docs-site</a></li><li><a href="https://bitbucket.org/acme-corp/internal-tools">internal-tools</a></li><li><a href="https://bitbucket.org/acme-corp/marketing-site">marketing-site</a></li><li><a href="https://bitbucket.org/acme-corp/mobile-app">mobile-app</a></li><li class="extra-resource hidden"><a href="https://bitbucket.org/acme-corp/payment-api">payment-api</a></li><li><button class="btn-plain" onclick="showMore('card-no-default-reviewers-28609', this)">+1 more</button></li></ul>
+          <p class="csv-note">Full list exported to <code>repositories-without-default-reviewers.csv</code></p>
+        </div>
+        <div class="field"><span class="label">Remediation</span>Add appropriate default reviewers under Repository settings &gt; Default reviewers.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/add-default-reviewers-to-a-project/" target="_blank">Bitbucket Cloud: Add default reviewers to a project</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="wildcarded cors policy access-control-allow-origin is set to * (atlassian-managed infra, informational only). global:api.bitbucket.org" style="--card-accent: var(--sev-low);">
+      <summary>
+        <span class="dot" style="background: var(--sev-low);"></span>
+        <span class="card-title">Wildcarded CORS policy</span>
+        <span class="badge" style="background: var(--sev-low);">LOW</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Access-Control-Allow-Origin is set to * (Atlassian-managed infra, informational only).</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://api.bitbucket.org/">api.bitbucket.org</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Atlassian-managed infrastructure, no workspace-level remediation applies.</div>
+        
+      </div>
+    </details>
+  </section>
+  <section class="sev-section" data-sev="info">
+    <div class="sev-heading">
+      <span class="dot" style="background: var(--sev-info);"></span>
+      INFO <span class="count">(10 findings)</span>
+    </div>
+    
+    <details class="card" data-search="workspace owner count 14 workspace members; 3 with owner permission. workspace" style="--card-accent: var(--sev-info);">
+      <summary>
+        <span class="dot" style="background: var(--sev-info);"></span>
+        <span class="card-title">Workspace owner count</span>
+        <span class="badge" style="background: var(--sev-info);">INFO</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">14 workspace members; 3 with Owner permission.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/">workspace</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Review the Owner list and remove the role from any account that doesn&#x27;t need full workspace-wide administrative control.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/create-your-workspace/" target="_blank">Bitbucket Cloud: Create your workspace</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="project-level access key(s) present project-level access key(s) present. confirm still in use and least-privilege (read-only). project:demo" style="--card-accent: var(--sev-info);">
+      <summary>
+        <span class="dot" style="background: var(--sev-info);"></span>
+        <span class="card-title">Project-level access key(s) present</span>
+        <span class="badge" style="background: var(--sev-info);">INFO</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Project-level access key(s) present. Confirm still in use and least-privilege (read-only).</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/workspace/projects/DEMO">DEMO</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Confirm every listed access key is still in active use and read-only where write access isn&#x27;t genuinely required; remove any that aren&#x27;t.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/kb/difference-between-repository-project-and-workspace-access-keys/" target="_blank">Bitbucket Cloud: Difference between repository, project and workspace access keys</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="no project access tokens configured no access tokens configured. project:demo" style="--card-accent: var(--sev-info);">
+      <summary>
+        <span class="dot" style="background: var(--sev-info);"></span>
+        <span class="card-title">No project access tokens configured</span>
+        <span class="badge" style="background: var(--sev-info);">INFO</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">No access tokens configured.</div>
+        
+        <div class="screenshot-block"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADc9wqxAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAHUlEQVR4nO3BAQ0AAADCoPdPbQ43oAAAAAAAAIC3AQnEAAHOTfqRAAAAAElFTkSuQmCC" alt="Screenshot of demo-screenshot" loading="lazy"></div>
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/workspace/projects/DEMO">DEMO</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>None needed. Revisit if project access tokens are introduced later.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/using-project-access-tokens/" target="_blank">Bitbucket Cloud: Using access tokens for a project</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="default reviewers configured default reviewers are configured for infra-configs. repo:infra-configs" style="--card-accent: var(--sev-info);">
+      <summary>
+        <span class="dot" style="background: var(--sev-info);"></span>
+        <span class="card-title">Default reviewers configured</span>
+        <span class="badge" style="background: var(--sev-info);">INFO</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Default reviewers are configured for infra-configs.</div>
+        
+        <div class="screenshot-block"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADc9wqxAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAHUlEQVR4nO3BAQ0AAADCoPdPbQ43oAAAAAAAAIC3AQnEAAHOTfqRAAAAAElFTkSuQmCC" alt="Screenshot of demo-screenshot" loading="lazy"></div>
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/infra-configs">infra-configs</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>None needed.</div>
+        
+      </div>
+    </details>
+    <details class="card" data-search="deploy key(s) present deploy key(s) present. confirm still in use and least-privilege (read-only). repo:internal-tools" style="--card-accent: var(--sev-info);">
+      <summary>
+        <span class="dot" style="background: var(--sev-info);"></span>
+        <span class="card-title">Deploy key(s) present</span>
+        <span class="badge" style="background: var(--sev-info);">INFO</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Deploy key(s) present. Confirm still in use and least-privilege (read-only).</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/internal-tools">internal-tools</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Confirm every listed deploy key is still in active use and read-only where write access isn&#x27;t genuinely required; remove any that aren&#x27;t.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/kb/difference-between-repository-project-and-workspace-access-keys/" target="_blank">Bitbucket Cloud: Difference between repository, project and workspace access keys</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="no repository access tokens configured no access tokens configured. repo:payment-api" style="--card-accent: var(--sev-info);">
+      <summary>
+        <span class="dot" style="background: var(--sev-info);"></span>
+        <span class="card-title">No repository access tokens configured</span>
+        <span class="badge" style="background: var(--sev-info);">INFO</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">No access tokens configured.</div>
+        
+        <div class="screenshot-block"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADc9wqxAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAHUlEQVR4nO3BAQ0AAADCoPdPbQ43oAAAAAAAAIC3AQnEAAHOTfqRAAAAAElFTkSuQmCC" alt="Screenshot of demo-screenshot" loading="lazy"></div>
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/payment-api">payment-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>None needed. Revisit if access tokens are introduced later.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/using-access-tokens/" target="_blank">Bitbucket Cloud: Using access tokens for a repository</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="no workspace ssh keys configured no ssh keys configured. workspace" style="--card-accent: var(--sev-info);">
+      <summary>
+        <span class="dot" style="background: var(--sev-info);"></span>
+        <span class="card-title">No workspace SSH keys configured</span>
+        <span class="badge" style="background: var(--sev-info);">INFO</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">No SSH keys configured.</div>
+        
+        <div class="screenshot-block"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADc9wqxAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAHUlEQVR4nO3BAQ0AAADCoPdPbQ43oAAAAAAAAIC3AQnEAAHOTfqRAAAAAElFTkSuQmCC" alt="Screenshot of demo-screenshot" loading="lazy"></div>
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/">workspace</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>None needed. Revisit if an SSH key is added later.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/set-up-personal-ssh-keys-on-windows/" target="_blank">Bitbucket Cloud: Set up personal SSH keys</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="admin-only page correctly blocked workspace-access-tokens: correctly blocked for this account. workspace" style="--card-accent: var(--sev-info);">
+      <summary>
+        <span class="dot" style="background: var(--sev-info);"></span>
+        <span class="card-title">Admin-only page correctly blocked</span>
+        <span class="badge" style="background: var(--sev-info);">INFO</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">workspace-access-tokens: correctly blocked for this account.</div>
+        
+        <div class="screenshot-block"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADc9wqxAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAHUlEQVR4nO3BAQ0AAADCoPdPbQ43oAAAAAAAAIC3AQnEAAHOTfqRAAAAAElFTkSuQmCC" alt="Screenshot of demo-screenshot" loading="lazy"></div>
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/">workspace</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>None needed.</div>
+        
+      </div>
+    </details>
+    <details class="card" data-search="missing http security header missing headers: content-security-policy (atlassian-managed infra, informational only). global:bitbucket.org" style="--card-accent: var(--sev-info);">
+      <summary>
+        <span class="dot" style="background: var(--sev-info);"></span>
+        <span class="card-title">Missing HTTP security header</span>
+        <span class="badge" style="background: var(--sev-info);">INFO</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Missing headers: content-security-policy (Atlassian-managed infra, informational only).</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/">bitbucket.org</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>This is on Atlassian-managed infrastructure (bitbucket.org / api.bitbucket.org), not something the client&#x27;s workspace configuration controls. Included for completeness, no client-side remediation applies.</div>
+        
+      </div>
+    </details>
+    <details class="card" data-search="server header discloses infrastructure server header: atlassianedge global:bitbucket.org" style="--card-accent: var(--sev-info);">
+      <summary>
+        <span class="dot" style="background: var(--sev-info);"></span>
+        <span class="card-title">Server header discloses infrastructure</span>
+        <span class="badge" style="background: var(--sev-info);">INFO</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Server header: AtlassianEdge</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/">bitbucket.org</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Informational only, and on Atlassian-managed infrastructure. No action needed.</div>
+        
+      </div>
+    </details>
+  </section>
+  <section class="sev-section" data-sev="manual">
+    <div class="sev-heading">
+      <span class="dot" style="background: var(--sev-manual);"></span>
+      MANUAL <span class="count">(15 findings)</span>
+    </div>
+    
+    <details class="card" data-search="project-level access keys unreadable (token lacked permission) token lacked permission to read project-level access keys. project:legacy" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Project-level access keys unreadable (token lacked permission)</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Token lacked permission to read project-level access keys.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/workspace/projects/LEGACY">LEGACY</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Re-check with a token/account that has project admin permission, or verify manually via the Bitbucket UI.</div>
+        
+      </div>
+    </details>
+    <details class="card" data-search="project access tokens page did not match the confirmed-empty state access tokens page for legacy did not match the confirmed-empty state. project:legacy" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Project access tokens page did not match the confirmed-empty state</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Access tokens page for LEGACY did not match the confirmed-empty state.</div>
+        
+        <div class="screenshot-block"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADc9wqxAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAHUlEQVR4nO3BAQ0AAADCoPdPbQ43oAAAAAAAAIC3AQnEAAHOTfqRAAAAAElFTkSuQmCC" alt="Screenshot of demo-screenshot" loading="lazy"></div>
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/workspace/projects/LEGACY">LEGACY</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Review every listed token&#x27;s scope and expiry; revoke anything stale, overbroad, or no longer in use.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/using-project-access-tokens/" target="_blank">Bitbucket Cloud: Using access tokens for a project</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="branch restrictions unreadable (token lacked permission) token lacked permission to read branch restrictions. repo:legacy-api" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Branch restrictions unreadable (token lacked permission)</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Token lacked permission to read branch restrictions.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/legacy-api">legacy-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Re-check with a token/account that has repository admin permission, or verify manually via the Bitbucket UI.</div>
+        
+      </div>
+    </details>
+    <details class="card" data-search="default reviewers unreadable (token lacked permission) token lacked permission to read default reviewers. repo:legacy-api" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Default reviewers unreadable (token lacked permission)</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Token lacked permission to read default reviewers.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/legacy-api">legacy-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Re-check with a token/account that has repository admin permission, or verify manually via the Bitbucket UI.</div>
+        
+      </div>
+    </details>
+    <details class="card" data-search="webhooks unreadable (token lacked permission) token lacked permission to read webhooks. repo:legacy-api" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Webhooks unreadable (token lacked permission)</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Token lacked permission to read webhooks.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/legacy-api">legacy-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Re-check with a token/account that has repository admin permission, or verify manually via the Bitbucket UI.</div>
+        
+      </div>
+    </details>
+    <details class="card" data-search="deploy keys unreadable (token lacked permission) token lacked permission to read deploy keys. repo:legacy-api" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Deploy keys unreadable (token lacked permission)</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Token lacked permission to read deploy keys.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/legacy-api">legacy-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Re-check with a token/account that has repository admin permission, or verify manually via the Bitbucket UI.</div>
+        
+      </div>
+    </details>
+    <details class="card" data-search="repository access tokens page did not match the confirmed-empty state access tokens page for legacy-api did not match the confirmed-empty state. repo:legacy-api" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Repository access tokens page did not match the confirmed-empty state</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Access tokens page for legacy-api did not match the confirmed-empty state.</div>
+        
+        <div class="screenshot-block"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADc9wqxAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAHUlEQVR4nO3BAQ0AAADCoPdPbQ43oAAAAAAAAIC3AQnEAAHOTfqRAAAAAElFTkSuQmCC" alt="Screenshot of demo-screenshot" loading="lazy"></div>
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/legacy-api">legacy-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Review every listed token&#x27;s scope and expiry; revoke anything stale, overbroad, or no longer in use.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/using-access-tokens/" target="_blank">Bitbucket Cloud: Using access tokens for a repository</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="pipelines config unreadable (token lacked permission) token lacked permission to read pipelines configuration. repo:legacy-api" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Pipelines config unreadable (token lacked permission)</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Token lacked permission to read pipelines configuration.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/legacy-api">legacy-api</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Re-check with a token/account that has repository admin permission, or verify manually via the Bitbucket UI.</div>
+        
+      </div>
+    </details>
+    <details class="card" data-search="ip allowlisting not reviewed check under bitbucket.org/&lt;workspace&gt;/workspace/settings/access-controls (premium). global" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">IP allowlisting not reviewed</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Check under bitbucket.org/&lt;workspace&gt;/workspace/settings/access-controls (Premium).</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https:///">global</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Review whether &#x27;Restrict access to certain IP addresses&#x27; is enabled and correctly scoped under Workspace settings &gt; Security &gt; Access controls.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/control-access-to-your-private-content/" target="_blank">Bitbucket Cloud: Control access to your private content</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="oauth consumers not reviewed check under workspace settings &gt; apps and features &gt; oauth consumers. global" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">OAuth consumers not reviewed</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Check under Workspace settings &gt; Apps and features &gt; OAuth consumers.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https:///">global</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Review each OAuth consumer&#x27;s granted scopes and callback URL under Workspace settings &gt; Apps and features &gt; OAuth consumers, removing any unused ones.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://developer.atlassian.com/cloud/bitbucket/modules/oauth-consumer/" target="_blank">Atlassian developer docs: OAuth consumers</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="marketplace app installs not reviewed check under workspace/settings/installed-apps. global" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Marketplace app installs not reviewed</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Check under workspace/settings/installed-apps.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https:///">global</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Review installed apps and restrict who can install new ones to workspace admins, under Workspace settings &gt; Apps and features.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/bitbucket-cloud-apps-overview/" target="_blank">Bitbucket Cloud apps overview</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="access token inventory not reviewed check under repository/project/workspace settings &gt; access tokens. global" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Access token inventory not reviewed</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Check under Repository/Project/Workspace settings &gt; Access tokens.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https:///">global</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Review every access token&#x27;s scope and expiry under its Repository/Project/Workspace settings page, removing anything unused or over-scoped.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/docs/workspace-access-token-permissions/" target="_blank">Bitbucket Cloud: Workspace access token permissions</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="personal app passwords not reviewed check under bitbucket.org/account/settings/app-passwords (per-user page, requires that user&#x27;s own login). global" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Personal app passwords not reviewed</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Check under bitbucket.org/account/settings/app-passwords (per-user page, requires that user&#x27;s own login).</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https:///">global</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Confirm no integration still relies on a legacy App Password, and migrate any that do to a scoped API token.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://www.atlassian.com/blog/bitbucket/bitbucket-cloud-transitions-to-api-tokens-enhancing-security-with-app-password-deprecation" target="_blank">Atlassian: Bitbucket Cloud transitions to API tokens</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="workspace audit log not reviewed check under workspace/settings &gt; security &gt; audit log (180-day retention without atlassian guard). global" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Workspace audit log not reviewed</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Check under workspace/settings &gt; Security &gt; Audit log (180-day retention without Atlassian Guard).</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https:///">global</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Review the audit log under Workspace settings &gt; Security &gt; Audit log for unexpected changes during the engagement window.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/bitbucket-cloud/kb/bitbucket-cloud-audit-log-events/" target="_blank">Bitbucket Cloud audit log events</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="workspace unreachable could not fetch workspace (http 403), check token scope. workspace" style="--card-accent: var(--sev-manual);">
+      <summary>
+        <span class="dot" style="background: var(--sev-manual);"></span>
+        <span class="card-title">Workspace unreachable</span>
+        <span class="badge" style="background: var(--sev-manual);">MANUAL</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Could not fetch workspace (HTTP 403), check token scope.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https://bitbucket.org/acme-corp/">workspace</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Re-check with sufficient token scope and account permission, then re-run.</div>
+        
+      </div>
+    </details>
+  </section>
+  <section class="sev-section" data-sev="out-of-scope">
+    <div class="sev-heading">
+      <span class="dot" style="background: var(--sev-out-of-scope);"></span>
+      OUT OF SCOPE <span class="count">(2 findings)</span>
+    </div>
+    
+    <details class="card" data-search="org-level sso/2fa enforcement not checked check under admin.atlassian.com &gt; security &gt; authentication policies. no bitbucket workspace-level equivalent. global" style="--card-accent: var(--sev-out-of-scope);">
+      <summary>
+        <span class="dot" style="background: var(--sev-out-of-scope);"></span>
+        <span class="card-title">Org-level SSO/2FA enforcement not checked</span>
+        <span class="badge" style="background: var(--sev-out-of-scope);">OUT OF SCOPE</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Check under admin.atlassian.com &gt; Security &gt; Authentication policies. No Bitbucket workspace-level equivalent.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https:///">global</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Confirm with the client&#x27;s Atlassian organization admin whether SSO/2FA is enforced. Requires admin.atlassian.com access outside this engagement&#x27;s scope.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/security-and-access-policies/docs/authentication-policy-settings-for-your-organizations/" target="_blank">Atlassian: Authentication policy settings</a></div>
+      </div>
+    </details>
+    <details class="card" data-search="saml idp configuration not checked check under admin.atlassian.com &gt; security &gt; identity providers. global" style="--card-accent: var(--sev-out-of-scope);">
+      <summary>
+        <span class="dot" style="background: var(--sev-out-of-scope);"></span>
+        <span class="card-title">SAML IdP configuration not checked</span>
+        <span class="badge" style="background: var(--sev-out-of-scope);">OUT OF SCOPE</span>
+      </summary>
+      <div class="card-body">
+        <div class="field">Check under admin.atlassian.com &gt; Security &gt; Identity providers.</div>
+        
+        
+        <div class="field">
+          <span class="label">Affected</span>
+          <a href="https:///">global</a> 
+          
+          
+        </div>
+        <div class="field"><span class="label">Remediation</span>Confirm with the client&#x27;s Atlassian organization admin that SAML IdP configuration is correct. Requires admin.atlassian.com access outside this engagement&#x27;s scope.</div>
+        <div class="field"><span class="label">Reference</span><a href="https://support.atlassian.com/security-and-access-policies/docs/authentication-policy-settings-for-your-organizations/" target="_blank">Atlassian: Authentication policy settings</a></div>
+      </div>
+    </details>
+  </section>
+    <footer>Generated by BitBadger v0.2.0, a Bitbucket Cloud configuration auditor.</footer>
+  </main>
+</div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var saved = localStorage.getItem('bitbadger-theme');
+      var preferred = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      root.setAttribute('data-theme', saved || preferred);
+
+      window.toggleTheme = function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('bitbadger-theme', next);
+      };
+
+      window.toggleSeverity = function (sev, checkbox) {
+        var section = document.querySelector('section[data-sev="' + sev + '"]');
+        if (section) section.classList.toggle('hidden-sev', !checkbox.checked);
+      };
+
+      window.expandAll = function (open) {
+        document.querySelectorAll('details.card').forEach(function (d) { d.open = open; });
+      };
+
+      window.showMore = function (id, btn) {
+        document.querySelectorAll('#' + id + ' .extra-resource').forEach(function (li) {
+          li.classList.remove('hidden');
+        });
+        btn.remove();
+      };
+
+      window.copyText = function (text, btn) {
+        navigator.clipboard.writeText(text).then(function () {
+          var original = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = original; }, 1200);
+        });
+      };
+
+      window.filterCards = function (query) {
+        query = query.toLowerCase();
+        document.querySelectorAll('details.card').forEach(function (card) {
+          var hay = card.getAttribute('data-search') || '';
+          card.classList.toggle('card-filtered', query !== '' && hay.indexOf(query) === -1);
+        });
+      };
+    })();
+  </script>
+
+</body>
+</html>

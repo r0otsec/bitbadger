@@ -1,0 +1,22 @@
+# Engagement/run output, never belongs in the tool's own repo
+*-run.json
+*-report.md
+*-report.html
+*.csv
+*-screenshots/
+*.png
+
+# Exception: the committed synthetic demo output in examples/
+!examples/example-run.json
+!examples/example-report.md
+!examples/example-report.html
+!examples/*.csv
+!examples/demo-screenshot.png
+
+# Credentials and sessions
+bb-token*.txt
+bb-session*.json
+*.env
+
+__pycache__/
+*.pyc

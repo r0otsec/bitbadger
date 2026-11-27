@@ -1,0 +1,464 @@
+{
+  "workspace": "acme-corp",
+  "role": "admin",
+  "started_at": "2026-01-15T09:30:00+00:00",
+  "interrupted": false,
+  "raw": {},
+  "findings": [
+    {
+      "check": "secret-aws-access-token",
+      "severity": "critical",
+      "scope": "repo:payment-api",
+      "summary": "AWS access key found in config/legacy_settings.py:42 (commit a1b2c3d4e5f6).",
+      "evidence": "{\"line_no\": 42, \"language\": \"python\", \"code\": {\"41\": \"# legacy settings, do not use in new code\", \"42\": \"AWS_SECRET_ACCESS_KEY = 'FAKEsecretFAKEsecretFAKEsecretFAKEsecret'\", \"43\": \"AWS_ACCESS_KEY_ID = 'AKIAFAKEEXAMPLE00000'\"}, \"matched\": \"AKIAFAKEEXAMPLE00000\", \"author\": \"Alex Example <alex@example-corp.test>\", \"commit\": \"a1b2c3d4e5f6\", \"date\": \"2024-03-11\", \"validation\": \"Active Credential\", \"url\": \"https://bitbucket.org/acme-corp/payment-api/commits/a1b2c3d4e5f6#Lconfig/legacy_settings.pyF42\"}"
+    },
+    {
+      "check": "secret-gcp-service-account",
+      "severity": "critical",
+      "scope": "repo:data-pipeline",
+      "summary": "Google (GCP) Service-account found in creds/service-account.json:1 (commit b2c3d4e5f6a7).",
+      "evidence": "{\"line_no\": 1, \"language\": \"json\", \"code\": {\"1\": \"{\", \"2\": \"  \\\"type\\\": \\\"service_account\\\",\", \"3\": \"  \\\"project_id\\\": \\\"acme-demo-project\\\",\", \"4\": \"  \\\"private_key_id\\\": \\\"0000000000000000000000000000000000fake\\\",\", \"5\": \"  \\\"private_key\\\": \\\"-----BEGIN PRIVATE KEY-----\\\\nFAKEKEYDATA\\\\n-----END PRIVATE KEY-----\\\\n\\\",\", \"6\": \"  \\\"client_email\\\": \\\"demo@acme-demo-project.iam.gserviceaccount.com\\\"\", \"7\": \"}\"}, \"matched\": \"service_account\", \"author\": \"Jordan Example <jordan@example-corp.test>\", \"commit\": \"b2c3d4e5f6a7\", \"date\": \"2023-09-02\", \"validation\": \"Active Credential\", \"url\": \"https://bitbucket.org/acme-corp/data-pipeline/commits/b2c3d4e5f6a7#Lcreds/service-account.jsonF1\"}"
+    },
+    {
+      "check": "secret-generic-credential-uri",
+      "severity": "high",
+      "scope": "repo:legacy-api",
+      "summary": "Password embedded in a connection URI found in config/database.php:5 (commit c3d4e5f6a7b8).",
+      "evidence": "{\"line_no\": 5, \"language\": \"php\", \"code\": {\"1\": \"<?php\", \"2\": \"// database credentials\", \"3\": \"$db_host = 'db.internal.example-corp.test';\", \"4\": \"$db_user = 'app_user';\", \"5\": \"$db_pass = 'Fake-Passw0rd-123!';\", \"6\": \"$conn = new mysqli($db_host, $db_user, $db_pass);\"}, \"matched\": \"Fake-Passw0rd-123!\", \"author\": \"Sam Example <sam@example-corp.test>\", \"commit\": \"c3d4e5f6a7b8\", \"date\": \"2022-11-20\", \"validation\": \"Assumed Valid (Not Live-Validated)\", \"url\": \"https://bitbucket.org/acme-corp/legacy-api/commits/c3d4e5f6a7b8#Lconfig/database.phpF5\"}"
+    },
+    {
+      "check": "secret-private-key",
+      "severity": "high",
+      "scope": "repo:infra-configs",
+      "summary": "Identified a Private Key in deploy/secrets.yaml:4 (commit d4e5f6a7b8c9).",
+      "evidence": "{\"line_no\": 4, \"language\": \"yaml\", \"code\": {\"1\": \"apiVersion: v1\", \"2\": \"kind: Secret\", \"3\": \"metadata:\", \"4\": \"  name: deploy-key\", \"5\": \"data:\", \"6\": \"  id_rsa: |\", \"7\": \"    -----BEGIN OPENSSH PRIVATE KEY-----\", \"8\": \"    FAKEKEYDATAFAKEKEYDATAFAKEKEYDATA\", \"9\": \"    -----END OPENSSH PRIVATE KEY-----\"}, \"matched\": \"BEGIN OPENSSH PRIVATE KEY\", \"author\": \"Priya Example <priya@example-corp.test>\", \"commit\": \"d4e5f6a7b8c9\", \"date\": \"2021-06-14\", \"validation\": \"Assumed Valid (Not Live-Validated)\", \"url\": \"https://bitbucket.org/acme-corp/infra-configs/commits/d4e5f6a7b8c9#Ldeploy/secrets.yamlF4\"}"
+    },
+    {
+      "check": "secret-vault-service-token",
+      "severity": "high",
+      "scope": "repo:internal-tools",
+      "summary": "Identified a Vault Service Token in src/config.js:8 (commit e5f6a7b8c9d0).",
+      "evidence": "{\"line_no\": 8, \"language\": \"javascript\", \"code\": {\"7\": \"// Vault access for the build pipeline\", \"8\": \"const VAULT_TOKEN = 'hvs.FAKEexampleFAKEexampleFAKE';\", \"9\": \"module.exports = { VAULT_TOKEN };\"}, \"matched\": \"hvs.FAKEexampleFAKEexampleFAKE\", \"author\": \"Morgan Example <morgan@example-corp.test>\", \"commit\": \"e5f6a7b8c9d0\", \"date\": \"2024-07-30\", \"validation\": \"Assumed Valid (Not Live-Validated)\", \"url\": \"https://bitbucket.org/acme-corp/internal-tools/commits/e5f6a7b8c9d0#Lsrc/config.jsF8\"}"
+    },
+    {
+      "check": "secret-generic-api-key",
+      "severity": "medium",
+      "scope": "repo:docs-site",
+      "summary": "Generic API key found in scripts/deploy.sh:3 (commit f6a7b8c9d0e1).",
+      "evidence": "{\"line_no\": 3, \"language\": \"shell\", \"code\": {\"1\": \"#!/bin/bash\", \"2\": \"set -euo pipefail\", \"3\": \"export DEPLOY_API_KEY=\\\"fake_1234567890abcdefFAKE\\\"\", \"4\": \"curl -H \\\"Authorization: Bearer $DEPLOY_API_KEY\\\" https://deploy.example-corp.test/trigger\"}, \"matched\": \"fake_1234567890abcdefFAKE\", \"author\": \"Taylor Example <taylor@example-corp.test>\", \"commit\": \"f6a7b8c9d0e1\", \"date\": \"2025-02-18\", \"validation\": \"Assumed Valid (Not Live-Validated)\", \"url\": \"https://bitbucket.org/acme-corp/docs-site/commits/f6a7b8c9d0e1#Lscripts/deploy.shF3\"}"
+    },
+    {
+      "check": "workspace-visibility",
+      "severity": "high",
+      "scope": "workspace",
+      "summary": "Workspace is not marked private.",
+      "evidence": "acme-corp"
+    },
+    {
+      "check": "workspace-permissions",
+      "severity": "info",
+      "scope": "workspace",
+      "summary": "14 workspace members; 3 with Owner permission.",
+      "evidence": "[\"priya.example\", \"sam.example\", \"jordan.example\"]"
+    },
+    {
+      "check": "snippet-public",
+      "severity": "medium",
+      "scope": "snippet:a1b2c3",
+      "summary": "Snippet 'db-migration-notes' is public, readable by anyone on the internet, including anonymous users, and (if workspace-owned) editable by any workspace member.",
+      "evidence": ""
+    },
+    {
+      "check": "project-visibility",
+      "severity": "high",
+      "scope": "project:DEMO",
+      "summary": "Project is not marked private.",
+      "evidence": ""
+    },
+    {
+      "check": "project-deploy-keys-present",
+      "severity": "info",
+      "scope": "project:DEMO",
+      "summary": "Project-level access key(s) present. Confirm still in use and least-privilege (read-only).",
+      "evidence": "1 key(s): [\"ci-pipeline-bot\"]"
+    },
+    {
+      "check": "project-deploy-keys-unreadable",
+      "severity": "manual",
+      "scope": "project:LEGACY",
+      "summary": "Token lacked permission to read project-level access keys.",
+      "evidence": ""
+    },
+    {
+      "check": "project-access-tokens-confirmed-empty",
+      "severity": "info",
+      "scope": "project:DEMO",
+      "summary": "No access tokens configured.",
+      "evidence": "{\"screenshot\": \"demo-screenshot.png\"}"
+    },
+    {
+      "check": "project-access-tokens-needs-review",
+      "severity": "manual",
+      "scope": "project:LEGACY",
+      "summary": "Access tokens page for LEGACY did not match the confirmed-empty state.",
+      "evidence": "{\"screenshot\": \"demo-screenshot.png\"}"
+    },
+    {
+      "check": "repo-visibility",
+      "severity": "high",
+      "scope": "repo:customer-portal",
+      "summary": "Repository is not marked private.",
+      "evidence": ""
+    },
+    {
+      "check": "branch-push-unrestricted",
+      "severity": "medium",
+      "scope": "repo:payment-api",
+      "summary": "No push restriction on the default branch. Anyone with write access can push directly, bypassing code review entirely.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-force-push-allowed",
+      "severity": "medium",
+      "scope": "repo:payment-api",
+      "summary": "Force-push is not restricted on the default branch. History on this branch, including the audit trail of past commits, can be rewritten.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-no-required-approvals",
+      "severity": "medium",
+      "scope": "repo:payment-api",
+      "summary": "No required-approvals merge check on the default branch. A pull request can merge with zero independent review.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-push-unrestricted",
+      "severity": "medium",
+      "scope": "repo:customer-portal",
+      "summary": "No push restriction on the default branch. Anyone with write access can push directly, bypassing code review entirely.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-force-push-allowed",
+      "severity": "medium",
+      "scope": "repo:customer-portal",
+      "summary": "Force-push is not restricted on the default branch. History on this branch, including the audit trail of past commits, can be rewritten.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-no-required-approvals",
+      "severity": "medium",
+      "scope": "repo:customer-portal",
+      "summary": "No required-approvals merge check on the default branch. A pull request can merge with zero independent review.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-push-unrestricted",
+      "severity": "medium",
+      "scope": "repo:internal-tools",
+      "summary": "No push restriction on the default branch. Anyone with write access can push directly, bypassing code review entirely.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-force-push-allowed",
+      "severity": "medium",
+      "scope": "repo:internal-tools",
+      "summary": "Force-push is not restricted on the default branch. History on this branch, including the audit trail of past commits, can be rewritten.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-no-required-approvals",
+      "severity": "medium",
+      "scope": "repo:internal-tools",
+      "summary": "No required-approvals merge check on the default branch. A pull request can merge with zero independent review.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-push-unrestricted",
+      "severity": "medium",
+      "scope": "repo:marketing-site",
+      "summary": "No push restriction on the default branch. Anyone with write access can push directly, bypassing code review entirely.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-force-push-allowed",
+      "severity": "medium",
+      "scope": "repo:marketing-site",
+      "summary": "Force-push is not restricted on the default branch. History on this branch, including the audit trail of past commits, can be rewritten.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-no-required-approvals",
+      "severity": "medium",
+      "scope": "repo:marketing-site",
+      "summary": "No required-approvals merge check on the default branch. A pull request can merge with zero independent review.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-push-unrestricted",
+      "severity": "medium",
+      "scope": "repo:docs-site",
+      "summary": "No push restriction on the default branch. Anyone with write access can push directly, bypassing code review entirely.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-force-push-allowed",
+      "severity": "medium",
+      "scope": "repo:docs-site",
+      "summary": "Force-push is not restricted on the default branch. History on this branch, including the audit trail of past commits, can be rewritten.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-no-required-approvals",
+      "severity": "medium",
+      "scope": "repo:docs-site",
+      "summary": "No required-approvals merge check on the default branch. A pull request can merge with zero independent review.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-delete-allowed",
+      "severity": "low",
+      "scope": "repo:payment-api",
+      "summary": "Branch deletion is not restricted on the default branch.",
+      "evidence": "main"
+    },
+    {
+      "check": "branch-restrictions",
+      "severity": "manual",
+      "scope": "repo:legacy-api",
+      "summary": "Token lacked permission to read branch restrictions.",
+      "evidence": ""
+    },
+    {
+      "check": "no-default-reviewers",
+      "severity": "low",
+      "scope": "repo:payment-api",
+      "summary": "No default reviewers configured.",
+      "evidence": ""
+    },
+    {
+      "check": "no-default-reviewers",
+      "severity": "low",
+      "scope": "repo:customer-portal",
+      "summary": "No default reviewers configured.",
+      "evidence": ""
+    },
+    {
+      "check": "no-default-reviewers",
+      "severity": "low",
+      "scope": "repo:internal-tools",
+      "summary": "No default reviewers configured.",
+      "evidence": ""
+    },
+    {
+      "check": "no-default-reviewers",
+      "severity": "low",
+      "scope": "repo:marketing-site",
+      "summary": "No default reviewers configured.",
+      "evidence": ""
+    },
+    {
+      "check": "no-default-reviewers",
+      "severity": "low",
+      "scope": "repo:docs-site",
+      "summary": "No default reviewers configured.",
+      "evidence": ""
+    },
+    {
+      "check": "no-default-reviewers",
+      "severity": "low",
+      "scope": "repo:mobile-app",
+      "summary": "No default reviewers configured.",
+      "evidence": ""
+    },
+    {
+      "check": "default-reviewers-configured",
+      "severity": "info",
+      "scope": "repo:infra-configs",
+      "summary": "Default reviewers are configured for infra-configs.",
+      "evidence": "{\"screenshot\": \"demo-screenshot.png\"}"
+    },
+    {
+      "check": "default-reviewers-unreadable",
+      "severity": "manual",
+      "scope": "repo:legacy-api",
+      "summary": "Token lacked permission to read default reviewers.",
+      "evidence": ""
+    },
+    {
+      "check": "webhook-insecure-scheme",
+      "severity": "medium",
+      "scope": "repo:marketing-site",
+      "summary": "Webhook target uses plain HTTP, not HTTPS.",
+      "evidence": "http://build-notify.example-corp.test/hook"
+    },
+    {
+      "check": "webhook-internal-target",
+      "severity": "high",
+      "scope": "repo:internal-tools",
+      "summary": "Webhook targets what looks like an internal/private address. Possible SSRF pivot if this URL is ever user-influenced.",
+      "evidence": "http://10.0.4.12/notify"
+    },
+    {
+      "check": "webhook-metadata-target",
+      "severity": "critical",
+      "scope": "repo:internal-tools",
+      "summary": "Webhook targets the cloud metadata address.",
+      "evidence": "http://169.254.169.254/latest/meta-data/"
+    },
+    {
+      "check": "webhooks-unreadable",
+      "severity": "manual",
+      "scope": "repo:legacy-api",
+      "summary": "Token lacked permission to read webhooks.",
+      "evidence": ""
+    },
+    {
+      "check": "deploy-keys-present",
+      "severity": "info",
+      "scope": "repo:internal-tools",
+      "summary": "Deploy key(s) present. Confirm still in use and least-privilege (read-only).",
+      "evidence": "2 key(s): [\"ci-build-bot\", \"legacy-deploy-2019\"]"
+    },
+    {
+      "check": "deploy-keys-unreadable",
+      "severity": "manual",
+      "scope": "repo:legacy-api",
+      "summary": "Token lacked permission to read deploy keys.",
+      "evidence": ""
+    },
+    {
+      "check": "access-tokens-confirmed-empty",
+      "severity": "info",
+      "scope": "repo:payment-api",
+      "summary": "No access tokens configured.",
+      "evidence": "{\"screenshot\": \"demo-screenshot.png\"}"
+    },
+    {
+      "check": "access-tokens-needs-review",
+      "severity": "manual",
+      "scope": "repo:legacy-api",
+      "summary": "Access tokens page for legacy-api did not match the confirmed-empty state.",
+      "evidence": "{\"screenshot\": \"demo-screenshot.png\"}"
+    },
+    {
+      "check": "pipelines-var-not-secured",
+      "severity": "high",
+      "scope": "repo:customer-portal",
+      "summary": "Pipeline variable 'DEPLOY_TOKEN' looks sensitive but is not marked 'secured', so its value prints in plaintext in build logs. This is a name-pattern match only, confirm manually that it actually holds a secret.",
+      "evidence": ""
+    },
+    {
+      "check": "pipelines-unreadable",
+      "severity": "manual",
+      "scope": "repo:legacy-api",
+      "summary": "Token lacked permission to read pipelines configuration.",
+      "evidence": ""
+    },
+    {
+      "check": "workspace-ssh-keys-confirmed-empty",
+      "severity": "info",
+      "scope": "workspace",
+      "summary": "No SSH keys configured.",
+      "evidence": "{\"screenshot\": \"demo-screenshot.png\"}"
+    },
+    {
+      "check": "admin-page-blocked",
+      "severity": "info",
+      "scope": "workspace",
+      "summary": "workspace-access-tokens: correctly blocked for this account.",
+      "evidence": "{\"screenshot\": \"demo-screenshot.png\"}"
+    },
+    {
+      "check": "admin-page-accessible",
+      "severity": "high",
+      "scope": "repo:legacy-api",
+      "summary": "repo-access-tokens-legacy-api: did not show a clear access-denied signal, review needed.",
+      "evidence": "{\"screenshot\": \"demo-screenshot.png\"}"
+    },
+    {
+      "check": "missing-security-headers",
+      "severity": "info",
+      "scope": "global:bitbucket.org",
+      "summary": "Missing headers: content-security-policy (Atlassian-managed infra, informational only).",
+      "evidence": ""
+    },
+    {
+      "check": "permissive-cors",
+      "severity": "low",
+      "scope": "global:api.bitbucket.org",
+      "summary": "Access-Control-Allow-Origin is set to * (Atlassian-managed infra, informational only).",
+      "evidence": ""
+    },
+    {
+      "check": "server-header-disclosure",
+      "severity": "info",
+      "scope": "global:bitbucket.org",
+      "summary": "Server header: AtlassianEdge",
+      "evidence": ""
+    },
+    {
+      "check": "manual-ip-allowlist",
+      "severity": "manual",
+      "scope": "global",
+      "summary": "Check under bitbucket.org/<workspace>/workspace/settings/access-controls (Premium).",
+      "evidence": ""
+    },
+    {
+      "check": "manual-oauth-consumers",
+      "severity": "manual",
+      "scope": "global",
+      "summary": "Check under Workspace settings > Apps and features > OAuth consumers.",
+      "evidence": ""
+    },
+    {
+      "check": "manual-marketplace-apps",
+      "severity": "manual",
+      "scope": "global",
+      "summary": "Check under workspace/settings/installed-apps.",
+      "evidence": ""
+    },
+    {
+      "check": "manual-access-tokens",
+      "severity": "manual",
+      "scope": "global",
+      "summary": "Check under Repository/Project/Workspace settings > Access tokens.",
+      "evidence": ""
+    },
+    {
+      "check": "manual-app-passwords",
+      "severity": "manual",
+      "scope": "global",
+      "summary": "Check under bitbucket.org/account/settings/app-passwords (per-user page, requires that user's own login).",
+      "evidence": ""
+    },
+    {
+      "check": "manual-audit-log",
+      "severity": "manual",
+      "scope": "global",
+      "summary": "Check under workspace/settings > Security > Audit log (180-day retention without Atlassian Guard).",
+      "evidence": ""
+    },
+    {
+      "check": "org-sso-2fa",
+      "severity": "out-of-scope",
+      "scope": "global",
+      "summary": "Check under admin.atlassian.com > Security > Authentication policies. No Bitbucket workspace-level equivalent.",
+      "evidence": ""
+    },
+    {
+      "check": "org-saml-idp",
+      "severity": "out-of-scope",
+      "scope": "global",
+      "summary": "Check under admin.atlassian.com > Security > Identity providers.",
+      "evidence": ""
+    },
+    {
+      "check": "workspace-fetch",
+      "severity": "manual",
+      "scope": "workspace",
+      "summary": "Could not fetch workspace (HTTP 403), check token scope.",
+      "evidence": ""
+    }
+  ]
+}

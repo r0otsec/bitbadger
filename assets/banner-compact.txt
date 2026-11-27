@@ -1,0 +1,6 @@
+▄▀▀▄     ▄▀▀▄
+█  ███████  █
+█▄▀ ▀███▀ ▀▄█   bitbadger
+ ▀█▄  █  ▄█▀    Sniffs out Bitbucket misconfigurations.
+   ▀█▄▀▄█▀      v{version}
+     ▀ ▀
