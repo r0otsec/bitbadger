@@ -12,6 +12,7 @@
 !examples/example-report.html
 !examples/*.csv
 !examples/demo-screenshot.png
+!assets/social/*.png
 
 # Credentials and sessions
 bb-token*.txt
